@@ -1,0 +1,55 @@
+# Local device dumps, logcat captures, firmware downloads, and backups
+dumps/
+captures/
+downloads/
+backups/
+logs/
+*.log
+*.pcap
+
+# Forbidden firmware images, archives, APKs, and keystore/wrapper binaries
+*.img
+*.bin
+*.apk
+*.apks
+*.zip
+*.rar
+*.7z
+*.tar.gz
+*.jar
+*.jks
+*.keystore
+
+# Audio caches
+audio_cache/
+*.wav
+*.mp3
+*.ogg
+*.aiff
+*.pcm
+
+# Local configs & secrets (never commit tokens, cookies, or local configs)
+config/*.local.toml
+config/*.local.json
+config/secrets.*
+.env
+.env.*
+*.env
+!.env.example
+
+# Python / pytest
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
