@@ -157,6 +157,12 @@ lx04-flash/
 
 ---
 
+## 可选伴随屏 PhoneBox（口径记录，脚本尚未实现）
+
+刷机并开启 ADB 后，系统 WebView 核对应同时服务于 `lx04-onebot` 的 Kiosk 壳与可选第三方 [PhoneBox](https://github.com/ersinkoc/phonebox)。若刷完后版本已达 Chromium 83 以上，先不要改系统 WebView；不够再作为本仓库的可选准备步骤（改系统分区前先备份原包）。应用安装、USB 配对等操作融合也预留在工具链，**当前仅有口径说明，尚未实装脚本，也尚未在 LX04 实机验证**。完整口径见 [lx04-onebot/docs/phonebox-companion.md](https://github.com/gundamff/lx04-onebot/blob/main/docs/phonebox-companion.md)。
+
+---
+
 ## 许可证状态
 
 - **许可待定（License TBD）**：当前阶段暂不添加根目录 `LICENSE` 文件。
