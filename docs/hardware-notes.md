@@ -24,7 +24,7 @@
 
 固件出处（版本更全、目前最集中的 LX04 资源帖，首选）：
 
-- 恩山无线论坛：[小米小爱触屏音箱 LX04 第三方 APP 安装刷机资源](https://www.right.com.cn/forum/thread-8291836-1-1.html)
+- 恩山无线论坛：[小米小爱触屏音箱 LX04 第三方 APP 安装刷机资源](https://www.right.com.cn/forum/thread-8291836-1-4.html#1)
 - 帖内 123 盘：[https://www.123pan.com/s/ZNN8Vv-MUwc3](https://www.123pan.com/s/ZNN8Vv-MUwc3)
 - 帖内备用通道：作者写的官网/客户端 [https://jinenge.us.kg](https://jinenge.us.kg)
 

@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\02-backup-device.ps1
 
 逐项阅读并勾选 [`docs/03-flash-sp55-guide.md`](docs/03-flash-sp55-guide.md) 与 [`docs/hardware-notes.md`](docs/hardware-notes.md)：
 
-- 固件出处（版本更全、目前最集中的 LX04 资源帖，首选）：恩山无线论坛 [小米小爱触屏音箱 LX04 第三方 APP 安装刷机资源](https://www.right.com.cn/forum/thread-8291836-1-1.html)。帖内 123 盘为 [https://www.123pan.com/s/ZNN8Vv-MUwc3](https://www.123pan.com/s/ZNN8Vv-MUwc3)，备用通道为帖内给出的官网/客户端 [https://jinenge.us.kg](https://jinenge.us.kg)。该分享含多个官改包（如 SP6.0、V09 等）。先前引用的资料站 [https://xiaoai.qgmzmy.me/lx04/rom](https://xiaoai.qgmzmy.me/lx04/rom) 仍可对照，但文件日期约停在 `2024-03-22`，收录不如上述帖完整。
+- 固件出处（版本更全、目前最集中的 LX04 资源帖，首选）：恩山无线论坛 [小米小爱触屏音箱 LX04 第三方 APP 安装刷机资源](https://www.right.com.cn/forum/thread-8291836-1-4.html#1)。帖内 123 盘为 [https://www.123pan.com/s/ZNN8Vv-MUwc3](https://www.123pan.com/s/ZNN8Vv-MUwc3)，备用通道为帖内给出的官网/客户端 [https://jinenge.us.kg](https://jinenge.us.kg)。该分享含多个官改包（如 SP6.0、V09 等）。先前引用的资料站 [https://xiaoai.qgmzmy.me/lx04/rom](https://xiaoai.qgmzmy.me/lx04/rom) 仍可对照，但文件日期约停在 `2024-03-22`，收录不如上述帖完整。
 - **当前推荐设备底座仍是社区官改 `SP5.5`**（刷完多显示为 **「2.99.99 开发版」**，从桌面 **「英语绘本」** 入口进入完整 Android 桌面）。出处更全不代表改刷 SP6。
 - 刷完后重新运行 `.\scripts\01-check-device.ps1` 记录刷后 `getprop`，并确认原厂「小爱同学」唤醒与米家控制正常。
 
