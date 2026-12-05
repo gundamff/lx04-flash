@@ -22,8 +22,15 @@
 
 ## 2. 固件出处与三类 ROM 说明
 
-固件出处：[https://xiaoai.qgmzmy.me/lx04/rom](https://xiaoai.qgmzmy.me/lx04/rom)  
-**时间与标签提醒**：该站点文件日期大约停在 **`2024-03-22`**，部分文件名里带有「最新」字样只是**当年上传时的标签**，不要单凭字面判断新旧。
+固件出处（版本更全、目前最集中的 LX04 资源帖，首选）：
+
+- 恩山无线论坛：[小米小爱触屏音箱 LX04 第三方 APP 安装刷机资源](https://www.right.com.cn/forum/thread-8291836-1-1.html)
+- 帖内 123 盘：[https://www.123pan.com/s/ZNN8Vv-MUwc3](https://www.123pan.com/s/ZNN8Vv-MUwc3)
+- 帖内备用通道：作者写的官网/客户端 [https://jinenge.us.kg](https://jinenge.us.kg)
+
+该分享含多个官改包（如 SP6.0、V09 等）。先前引用的资料站 [https://xiaoai.qgmzmy.me/lx04/rom](https://xiaoai.qgmzmy.me/lx04/rom) 仍可对照，但文件日期大约停在 **`2024-03-22`**，部分文件名里的「最新」只是当年上传标签，收录也不如上述帖完整。
+
+**当前推荐设备底座仍是社区官改 SP5.5**；出处更全不代表改刷 SP6。
 
 ### 2.1 官改（推荐首选 SP5.5）
 

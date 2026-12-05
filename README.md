@@ -11,7 +11,7 @@
 > 2. **第一步必须亲眼核对机身底标，确认型号严格为 `LX04`**。
 > 3. **绝对禁止将本仓库任何脚本、步骤或 LX04 固件用于 `X08E`（或任何非 `LX04` 机型）**！脚本一旦在人工确认或 ADB `getprop` 中检测到 `X08E` 或未确认 `LX04`，会立即非零退出。
 > 4. **先查版本并做好本地备份，再刷社区官改 SP5.5**；不要跳过备份步骤。
-> 5. **本仓库严禁内置任何固件镜像、分区备份或闭源 APK**。固件请仅自行前往社区资料站核对下载：[https://xiaoai.qgmzmy.me/lx04/rom](https://xiaoai.qgmzmy.me/lx04/rom)。
+> 5. **本仓库严禁内置任何固件镜像、分区备份或闭源 APK**。固件请自行前往下面「固件出处」核对下载，不要把镜像提交进仓库。
 > 6. **刷 SP5.5 不等于安装闭源 Nabu**；本项目不反编译也不复用闭源 Nabu 签名 APK，也不编造未经实机验证的 Goldloli / SP5.5 `logcat` 正则。
 
 ---
@@ -77,8 +77,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\02-backup-device.ps1
 
 逐项阅读并勾选 [`docs/03-flash-sp55-guide.md`](docs/03-flash-sp55-guide.md) 与 [`docs/hardware-notes.md`](docs/hardware-notes.md)：
 
-- 固件出处：**[https://xiaoai.qgmzmy.me/lx04/rom](https://xiaoai.qgmzmy.me/lx04/rom)**（站点文件日期停在约 `2024-03-22`，文件名中的「最新」仅为当年上传标签）。
-- **首选社区官改 `SP5.5`**：刷完多显示为 **「2.99.99 开发版」**，从桌面 **「英语绘本」** 入口进入完整 Android 桌面。
+- 固件出处（版本更全、目前最集中的 LX04 资源帖，首选）：恩山无线论坛 [小米小爱触屏音箱 LX04 第三方 APP 安装刷机资源](https://www.right.com.cn/forum/thread-8291836-1-1.html)。帖内 123 盘为 [https://www.123pan.com/s/ZNN8Vv-MUwc3](https://www.123pan.com/s/ZNN8Vv-MUwc3)，备用通道为帖内给出的官网/客户端 [https://jinenge.us.kg](https://jinenge.us.kg)。该分享含多个官改包（如 SP6.0、V09 等）。先前引用的资料站 [https://xiaoai.qgmzmy.me/lx04/rom](https://xiaoai.qgmzmy.me/lx04/rom) 仍可对照，但文件日期约停在 `2024-03-22`，收录不如上述帖完整。
+- **当前推荐设备底座仍是社区官改 `SP5.5`**（刷完多显示为 **「2.99.99 开发版」**，从桌面 **「英语绘本」** 入口进入完整 Android 桌面）。出处更全不代表改刷 SP6。
 - 刷完后重新运行 `.\scripts\01-check-device.ps1` 记录刷后 `getprop`，并确认原厂「小爱同学」唤醒与米家控制正常。
 
 #### 固件分类与避坑速查
