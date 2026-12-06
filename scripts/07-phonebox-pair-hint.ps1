@@ -5,7 +5,7 @@
     for a verified LX04 (SP5.5 + WebView 83+/138) speaker.
 
 .NOTES
-    STATUS: Field-noted on trial LX04 (21065/A9NJ92919) on 2026-12-05; helper script DryRun-tested.
+    STATUS: Verified on LX04 (community SP5.5) with official PhoneBox; helper script DryRun-tested.
     - Official PhoneBox only (ersinkoc/phonebox, package net.oxog.phonebox.deskpanel).
     - Do NOT decompile, fork, or vendor PhoneBox, and NEVER commit APKs into lx04-flash.
     - Prefer official USB pairing; use phonebox://pair via ADB when needed and confirm code on speaker.
@@ -64,8 +64,8 @@ $sampleUri = if ([string]::IsNullOrWhiteSpace($PairUri)) {
 if ($DryRun) {
     Write-Host ""
     Write-Host "[DryRun] 官方 PhoneBox（ersinkoc/phonebox / $PhoneBoxPackage）配对建议：" -ForegroundColor Cyan
-    Write-Host "  1. 前置要求：已刷 SP5.5 且系统 WebView >= Chromium 83（试验机 2026-12-05 已由 61.0.3163.98 升至 138.0.7204.63）。"
-    Write-Host "  2. 推荐优先使用官方 USB 配对流程（家里局域网 PC 如 home X1 操作；注意 USB/ADB 偶发断连）。"
+    Write-Host "  1. 前置要求：已刷 SP5.5 且系统 WebView >= Chromium 83（实测从早期 61.x 可升级至 138.x）。"
+    Write-Host "  2. 推荐优先使用官方 USB 配对流程（在与设备直连/同局域网的主机操作；注意 USB/ADB 偶发断连）。"
     Write-Host "  3. 若需跳过扫码（LX04 无摄像头），可用 ADB 拉起配对 deep link 并在音箱屏幕确认校验码："
     Write-Host ("     - adb shell pm path {0}" -f $PhoneBoxPackage)
     Write-Host ("     - adb shell am start -a android.intent.action.VIEW -d `"{0}`"" -f $sampleUri)

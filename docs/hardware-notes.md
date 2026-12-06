@@ -3,9 +3,9 @@
 > [!CAUTION]
 > **硬件安全红线（任何时候不可违反）**
 > 1. **第一步：先跑 `-DryRun` 演练，再翻看机身底部铭牌确认型号严格为 `LX04`**。
-> 2. **绝对禁止**用任何 LX04 固件、分区镜像或刷机流程去刷家里现有的 **X08E**（或任何非 LX04 设备）。
+> 2. **绝对禁止**用任何 LX04 固件、分区镜像或刷机流程去刷 **`X08E`**（或任何非 `LX04` 设备）。
 > 3. **本仓库不内置任何固件镜像或 APK**，脚本检测到非 `LX04` 或 `X08E` 必须立即退出。
-> 4. **实机验证范围（截至 2026-12-05）**：试验机 LX04（`21065/A9NJ92919`，家里 X1）已完成 SP5.5 刷机、WebView `61.0.3163.98` -> `138.0.7204.63` 及官方 PhoneBox 安装配对路径记录（详见 [`07-field-notes-sp55-20261205.md`](07-field-notes-sp55-20261205.md)）；**SP5.5 上的 Goldloli `logcat` 正则、其他批次 LX04 与 `lx04-onebot` Kiosk 全链路仍尚未实机验证**。
+> 4. **实机验证范围**：已在 **LX04 真机、社区官改 SP5.5 上验证** SP5.5 刷机、System WebView 探测/备份与升级（`61.x` -> `83+` / `138.x`）、官方 PhoneBox（`net.oxog.phonebox.deskpanel`）安装配对以及米家用户态停用；**不同批次 LX04 的换屏兼容性、Kiosk 全链路保活与各设备上的 `logcat` 字段仍需按本清单实机核对**。
 > 5. **桌面边界**：保持 HOME 为 `com.xiaomi.micolauncher/.Launcher`，不更换桌面、不装 Nabu。
 
 ---
@@ -13,11 +13,15 @@
 ## 1. 实机操作顺序
 
 1. **先做电脑演练**（加 `-DryRun`，不接任何设备）；
-2. **核对底标确为 `LX04` 并记录当前固件版本**（运行 [`../scripts/01-check-device.ps1`](../scripts/01-check-device.ps1)，绝不误触 X08E）；
+2. **核对底标确为 `LX04` 并记录当前固件版本**（运行 [`../scripts/01-check-device.ps1`](../scripts/01-check-device.ps1)，绝不误触 `X08E`）；
 3. **做好刷前完整备份**（运行 [`../scripts/02-backup-device.ps1`](../scripts/02-backup-device.ps1) 保存系统快照并按社区流程备份关键分区；备份文件只放本机忽略目录 `dumps/` / `backups/`，绝不提交到仓库）；
 4. **刷入社区官改 SP5.5**（按 [`03-flash-sp55-guide.md`](03-flash-sp55-guide.md) 核对 ROM 与步骤；不等于安装闭源 Nabu）；
-5. **安装 Kiosk APK、授权并指向电脑局域网 UI**（从 [`lx04-onebot`](https://github.com/gundamff/lx04-onebot) 的 `device/android-webview-kiosk/` 构建 APK，用 [`../scripts/04-install-app-and-grant.ps1`](../scripts/04-install-app-and-grant.ps1) 安装授权后，将音箱界面指向 `http://<电脑局域网IP>:8765/orb`）；
-6. **实机核对 Goldloli logcat 旁路路径**（运行 [`../scripts/05-capture-logcat-sp55.ps1`](../scripts/05-capture-logcat-sp55.ps1) 并按第 3 节逐项核对，SP5.5 必须实测确认，不可照搬原厂 `2.42.118` 假设，更不可编造正则）。
+5. **可选准备（推荐用于 PhoneBox 待机）**：
+   - 使用 [`../scripts/06-webview-upgrade-prep.ps1`](../scripts/06-webview-upgrade-prep.ps1) 探测并备份系统 WebView，低于 Chromium 83 时按 [`06-webview-upgrade-prep.md`](06-webview-upgrade-prep.md) 升级；
+   - 用户态安装官方 PhoneBox（`net.oxog.phonebox.deskpanel`），优先官方 USB 配对，无摄像头扫码时可用 [`../scripts/07-phonebox-pair-hint.ps1`](../scripts/07-phonebox-pair-hint.ps1) 触发 `phonebox://pair`；
+   - 若开机出现「米家停止运行」弹窗且无需音箱端米家，用 [`../scripts/08-disable-mijia-user.ps1`](../scripts/08-disable-mijia-user.ps1) 执行用户态停用（非卸载）；
+6. **安装音箱主体 APK、授权并接入宿主机**：从 [`lx04-onebot`](https://github.com/gundamff/lx04-onebot) 的 `device/android-webview-kiosk/` 构建 APK，用 [`../scripts/04-install-app-and-grant.ps1`](../scripts/04-install-app-and-grant.ps1) 安装授权；宿主机服务运行在局域网 `:8875`（避开 PhoneBox `:8765`）；
+7. **实机核对 SP5.5 `logcat` 旁路路径**：运行 [`../scripts/05-capture-logcat-sp55.ps1`](../scripts/05-capture-logcat-sp55.ps1) 并按第 3 节逐项核对，不凭空编造正则。
 
 ---
 
@@ -40,7 +44,7 @@
 | **SP2** | 早期包（基于 `2.31.16` 等） | 过旧，不推荐 |
 | **SP4** | `2.99.99` | 早期迭代版本，不如 SP5.5 成熟 |
 | **SP5** | `2.34.5` | 历史版本 |
-| **SP5.5（当前主流首选）** | 刷完多显示为 **「2.99.99 开发版」**，从 **「英语绘本」** 进入安卓桌面 | **本项目推荐设备底座**；Nabu 部署文档和 `xiaoai-lx04-agent-screen` 都按 SP5.5 编写。注意：**刷 SP5.5 不等于安装或复用闭源 Nabu APK**。 |
+| **SP5.5（当前主流首选）** | 刷完多显示为 **「2.99.99 开发版」**，从 **「英语绘本」** 进入安卓桌面 | **本项目推荐设备底座**；社区主流教程多按 SP5.5 编写。注意：**刷 SP5.5 不等于安装或复用闭源 Nabu APK**。 |
 | **SP6** | 目录里有 `Image sp6.zip`，入口改成 **「更多桌面」** | **不要当首选**：社区验证少，存在锁屏相册、米家控制及个别重启反馈。 |
 | **`mi_AS04-rom-user-2.6.8.rar`** | 虽然放在官改文件夹内，但**其实是官方包** | **千万不要当官改刷**！另见下方 2.6.8 换屏花屏/变砖风险。 |
 
@@ -60,26 +64,22 @@
 
 ---
 
-## 3. 刷完 SP5.5 后的实机核对清单（持续核对中，见 [`07-field-notes-sp55-20261205.md`](07-field-notes-sp55-20261205.md)）
+## 3. 刷完 SP5.5 后的通用核对清单
 
 > [!WARNING]
-> **必须实机核对**：[`Goldloli/xiaoai-deepseek-lx04`](https://github.com/Goldloli/xiaoai-deepseek-lx04) 的 logcat 旁路**只在原厂 `2.42.118` 上验证过**！  
-> 刷到 **SP5.5（2.99.99 开发版）** 后，日志 Tag、输出格式、权限路径与原厂播报抑制机制都可能有变化，**实机必须逐项抓取样本核对**，绝不能假定原厂路径在 SP5.5 上原样可用，也绝不提前编造正则。
+> **必须按本机实测核对**：[`Goldloli/xiaoai-deepseek-lx04`](https://github.com/Goldloli/xiaoai-deepseek-lx04) 早期仅在原厂 `2.42.118` 上验证过。刷到 **SP5.5（2.99.99 开发版）** 后，日志 Tag、输出格式、权限路径与原厂播报抑制机制都可能有变化，请用本仓库脚本抓取样本脱敏核对后再填写入本地配置。
 
-拿到实机并刷好 SP5.5 后，逐项勾选验证（日志样本脱敏保存在被 `.gitignore` 忽略的 `captures/`，严禁提交账号、Token、Cookie、SN）：
+请在与音箱同局域网、USB/ADB 连接稳定的主机上逐项核对（日志样本脱敏保存在被 `.gitignore` 忽略的 `captures/`，严禁提交账号、Token、Cookie、SN）：
 
-- [x] **确认底标为 `LX04`**（试验机 `21065/A9NJ92919` 已于 2026-12-05 核对并完成 SP5.5 刷机；其他单机仍须重新勾选并记录原始固件与备份位置）；
-- [ ] **确认 SP5.5 入口与系统状态**：刷完显示「2.99.99 开发版」，能从「英语绘本」进入安卓桌面，保持 HOME 为 `com.xiaomi.micolauncher/.Launcher`；ADB / 调试与 `READ_LOGS` 权限状态明确（如开机仍有「米家停止运行」弹窗，参考 [`../scripts/08-disable-mijia-user.ps1`](../scripts/08-disable-mijia-user.ps1) 用户态停用而非卸载）；
-- [ ] **核对两类多设备唤醒日志差异**：
-  1. 场景 A（附近其他小爱获选，仅本机听到唤醒）；
-  2. 场景 B（本机 LX04 获选并完成语音识别）；
-  - 核对 SP5.5 下实际唤醒/仲裁日志结构，切勿未经核对假设旧版本字段原样有效；
-- [ ] **核对 SP5.5 下的原厂 ASR 最终识别文本日志路径**，确认准确正则后再填入 `lx04-onebot` 本机未提交的 `config/config.local.toml` 的 `asr_final_regex`，并用离线回放验证；
-- [ ] **核对 Kiosk 与 4 寸屏显示**：在 LX04（3.97 寸 `800×480`）上验证 [`lx04-onebot`](https://github.com/gundamff/lx04-onebot) 的 `/orb`、`/settings`、`/status` 指向电脑局域网 IP 后的显示、老 WebView 降级、触摸操作、亮度与保活；
-- [ ] **核对三种对话模式与音频焦点**：模式 1 保持米家正常可用；模式 2 验证 OneBot 与 TTS 播报通道（AstrBot 伴随插件见 [`lx04-astrbot-plugin`](https://github.com/gundamff/lx04-astrbot-plugin)）；模式 3 记录麦/喇叭通道行为。
+- [ ] **确认底标为 `LX04`** 并记录本机原始固件版本与刷前备份位置；
+- [ ] **确认 SP5.5 入口与系统状态**：刷完显示「2.99.99 开发版」，能从「英语绘本」进入安卓桌面，保持 HOME 为 `com.xiaomi.micolauncher/.Launcher`；ADB / 调试与 `READ_LOGS` 权限状态明确（如开机出现「米家停止运行」弹窗，可参考 [`../scripts/08-disable-mijia-user.ps1`](../scripts/08-disable-mijia-user.ps1) 用户态停用而非卸载）；
+- [ ] **核对多设备唤醒与仲裁日志**：区分「附近其他小爱获选（仅本机听到唤醒，应忽略）」与「本机 LX04 获选并完成语音识别」；
+- [ ] **核对 SP5.5 下的原厂 ASR 最终识别文本日志路径**（如 `MICO.cap` / `MICO.speech`），确认准确后再填入 `lx04-onebot` 本机未提交的 `config/config.local.toml` 并用离线回放验证；
+- [ ] **核对 4 寸横屏（`800×480`）显示**：验证 PhoneBox 待机 + 自定义 HTML 表情球页面（`laoai-orb`），或在未升级 WebView 时验证 Kiosk 降级页（`http://<宿主机局域网IP>:8875/orb`）；
+- [ ] **核对设备层与管道边界**：确认原版小爱（`stock`）下米家/闹钟正常可用，以及当前主交付链路 **原生唤醒 + 轮次对话（Path B + OneBot + TTS）** 的静音门控与播报通道正常（AstrBot 伴随插件见 [`lx04-astrbot-plugin`](https://github.com/gundamff/lx04-astrbot-plugin)）。
 
 ---
 
 ## 4. 备用验通路（若主路径尚未就绪）
 
-若 SP5.5 上 Goldloli logcat 路径核对耗时超出预期，可临时用 [`yihong0618/xiaogpt`](https://github.com/yihong0618/xiaogpt)（不用 root、走小米云接口；LX04 实机通常需要加 `--use_command` 参数）先跑一次端到端发声验通测试。`xiaogpt` 依赖小米云账号轮询，**仅作临时备用验通路，不是主架构**。
+若 SP5.5 上 logcat 旁路核对耗时超出预期，可临时用 [`yihong0618/xiaogpt`](https://github.com/yihong0618/xiaogpt)（不用 root、走小米云接口；LX04 实机通常需要加 `--use_command` 参数）先跑一次端到端发声验通测试。`xiaogpt` 依赖小米云账号轮询，**仅作临时备用验通路，不是主架构**。

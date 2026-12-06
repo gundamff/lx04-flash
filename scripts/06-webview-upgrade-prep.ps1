@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
   Optional prep: probe + backup LX04 system WebView before any community upgrade attempt.
@@ -6,7 +6,7 @@
   future explicit switch is implemented and reviewed on this exact LX04 device.
 
 .NOTES
-  STATUS: NOT APPLIED ON THIS SPEAKER YET.
+  STATUS: Probe & backup helper verified on LX04 (community SP5.5); does NOT auto-replace system partition.
   - Confirms LX04 only (refuses X08E via _guard_lx04.ps1).
   - Official PhoneBox needs Chromium 83+; community success reports used WebView 138.
   - Do NOT bake WebView upgrade into the app.
@@ -51,7 +51,7 @@ if ($DryRun) {
     Write-Host "  - 计算 SHA256 并写入 BackupRoot\\MANIFEST.txt"
     Write-Host ""
     Write-Host "[口径] 官方 PhoneBox 需要 Chromium 83+；社区有 WebView 61→138 成功经验（改包名/testkey 重签/补类）。" -ForegroundColor Yellow
-    Write-Host "[口径] 本脚本默认不执行替换。替换前必须已有完整备份，并由家里 X1 在确认底标 LX04 后人工推进。" -ForegroundColor Yellow
+    Write-Host "[口径] 本脚本默认不执行替换。替换前必须已有完整备份，并在与设备直连/同局域网主机确认底标 LX04 后人工推进。" -ForegroundColor Yellow
     Write-Host "[口径] 配对无摄像头：可用 adb am start -a android.intent.action.VIEW -d \"phonebox://pair?...\" 后在音箱确认校验码。" -ForegroundColor Yellow
     exit 0
 }

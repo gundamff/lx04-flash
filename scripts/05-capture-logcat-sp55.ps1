@@ -33,7 +33,7 @@ Write-Host "[关键提醒] Goldloli/xiaoai-deepseek-lx04 仅在原厂 2.42.118 �
 Write-Host "          刷到社区官改 SP5.5 后，必须实机核对以下三类日志（严禁提前编造正则）：" -ForegroundColor Yellow
 Write-Host "            1. 附近其他小爱获选（仅本机听到唤醒，应忽略）"
 Write-Host "            2. 本机 LX04 获选并完成语音识别（提取原厂 ASR 最终文本）"
-Write-Host "            3. 模式 1（官方原版小爱）下米家控制正常、不被误拦截"
+Write-Host "            3. 原版小爱（stock）下米家控制正常、不被误拦截"
 Write-Host ""
 
 $repoRoot = Split-Path -Parent $PSScriptRoot

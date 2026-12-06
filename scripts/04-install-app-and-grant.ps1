@@ -13,8 +13,8 @@
         ..\lx04-onebot\device\android-webview-kiosk\app\build\outputs\apk\debug\app-debug.apk
     - Requires Step 1 bottom-label confirmation ("LX04") and ADB LX04 identity verification.
     - Explicitly refuses X08E and any non-LX04 device.
-    - After install, open LX04-OneBot on the speaker and point its UI URL at your PC LAN IP:
-        http://<PC-LAN-IP>:8765/orb
+    - After install, configure the host service on LAN port :8875 (avoiding PhoneBox :8765):
+        http://<PC-LAN-IP>:8875/orb (or register PhoneBox page via /phonebox/settings)
 #>
 
 param(
@@ -64,8 +64,8 @@ if ($DryRun) {
         Write-Host ("    说明：{0}" -f $cmd.Desc) -ForegroundColor DarkGray
     }
     Write-Host ""
-    Write-Host "[安装后配置] 在电脑启动 lx04-onebot Web 服务（--serve --host 0.0.0.0 --port 8765），" -ForegroundColor Cyan
-    Write-Host "             然后在音箱端打开 LX04-OneBot，将地址栏指向 http://<电脑局域网IP>:8765/orb。" -ForegroundColor Cyan
+    Write-Host "[安装后配置] 在宿主机启动 lx04-onebot Web 服务（--serve --host 0.0.0.0 --port 8875，避开 PhoneBox :8765），" -ForegroundColor Cyan
+    Write-Host "             主路线通过电脑端 /phonebox/settings 注册表情球页；过渡 Kiosk 壳可指向 http://<电脑局域网IP>:8875/orb。" -ForegroundColor Cyan
     Write-Host "[说明] Kiosk 工程位于独立仓库 https://github.com/gundamff/lx04-onebot 的 device/android-webview-kiosk/，需本机 Android SDK 自行 assembleDebug；仓库不提交 APK。" -ForegroundColor Yellow
     Write-Host "[说明] AstrBot 插件已拆分至独立仓库 https://github.com/gundamff/lx04-astrbot-plugin，不混入本安装脚本。" -ForegroundColor Yellow
     exit 0
@@ -107,5 +107,5 @@ foreach ($cmd in $grantCommands) {
 }
 
 Write-Host ""
-Write-Host "[下一步 1] 在电脑运行 lx04-onebot --serve --host 0.0.0.0 --port 8765，并在音箱端 LX04-OneBot 中将 UI 指向 http://<电脑局域网IP>:8765/orb。" -ForegroundColor Cyan
+Write-Host "[下一步 1] 在宿主机运行 lx04-onebot --serve --host 0.0.0.0 --port 8875（避开 PhoneBox :8765），通过 /phonebox/settings 同步表情球页或将 Kiosk 指向 http://<电脑局域网IP>:8875/orb。" -ForegroundColor Cyan
 Write-Host "[下一步 2] 务必运行 .\scripts\05-capture-logcat-sp55.ps1 抓取 SP5.5 真实 logcat，核对 Goldloli 唤醒与 ASR 路径！" -ForegroundColor Yellow

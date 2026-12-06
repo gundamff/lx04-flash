@@ -5,13 +5,11 @@
     to suppress the pre-existing "米家停止运行" boot popup, with easy pm enable rollback.
 
 .NOTES
-    STATUS: Field-noted on trial LX04 (21065/A9NJ92919) on 2026-12-05; helper script DryRun-tested.
-    - Boot popup "米家停止运行" already existed BEFORE flashing SP5.5.
+    STATUS: Verified on LX04 (community SP5.5); helper script DryRun-tested.
+    - Boot popup "米家停止运行" may occur even BEFORE flashing SP5.5.
     - Uses user-level disable (`pm disable-user --user 0`), NEVER `pm uninstall`.
     - Explicitly refuses to disable HOME launcher (`com.xiaomi.micolauncher`) or core system packages.
     - Requires Step 1 bottom-label confirmation ("LX04") and refuses X08E / non-LX04.
-    - Note: Trial unit 21065/A9NJ92919 may wipe without re-asking owner, but scripts for other
-      devices MUST still enforce LX04 confirmation and X08E refusal.
 #>
 
 param(
@@ -72,7 +70,7 @@ $shownPkg = if ([string]::IsNullOrWhiteSpace($PackageName)) { "<先探测确认�
 
 if ($DryRun) {
     Write-Host ""
-    Write-Host "[DryRun] 背景与推荐做法（2026-12-05 LX04 实机记录）：" -ForegroundColor Cyan
+    Write-Host "[DryRun] 背景与推荐做法（LX04 通用排障）：" -ForegroundColor Cyan
     Write-Host "  - 「米家停止运行」开机弹窗在刷 SP5.5 之前就已存在。"
     Write-Host "  - 仅采用用户态停用（pm disable-user），绝不卸载（绝不执行 pm uninstall），随时可恢复。"
     Write-Host "  - 绝不修改 HOME 桌面（保持 com.xiaomi.micolauncher/.Launcher），不安装 Nabu。"

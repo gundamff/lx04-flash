@@ -4,8 +4,8 @@
     Shared LX04 hardware safety checks for lx04-flash scripts.
 
 .NOTES
-    STATUS: PARTIALLY FIELD-VERIFIED on trial LX04 (2026-12-05, SP5.5 / WebView prep / PhoneBox).
-    Other units, Goldloli logcat regexes on SP5.5, and full Kiosk runtime remain unverified.
+    STATUS: PARTIALLY FIELD-VERIFIED on LX04 (community SP5.5 / WebView prep / PhoneBox).
+    Other hardware batches, custom logcat regexes, and full Kiosk runtime still require device-side checks.
     - Step 1 MUST verify the physical bottom label reads "LX04".
     - Explicitly REFUSES Xiaomi X08E and any non-LX04 device (exits non-zero).
     - Does NOT bundle any firmware images or APKs.
@@ -28,8 +28,8 @@ function Show-Lx04UnverifiedBanner {
     Write-Host "==================================================================" -ForegroundColor Yellow
     Write-Host "  lx04-flash  -  $StepTitle" -ForegroundColor Yellow
     Write-Host "==================================================================" -ForegroundColor Yellow
-    Write-Host "[状态] 仅在试验机 LX04（2026-12-05 SP5.5 / WebView / PhoneBox）部分实机验证；Goldloli logcat 正则、其他单机及部分脚本仍尚未实机验证，请先用 -DryRun 演练。" -ForegroundColor Yellow
-    Write-Host "[红线] 仅适用于小米小爱触屏音箱 LX04；严禁用于家里现有的 X08E 或其他型号！" -ForegroundColor Red
+    Write-Host "[状态] 已在 LX04 真机、社区官改 SP5.5 上验证部分流程（SP5.5 / WebView 准备 / PhoneBox）；不同批次与部分脚本仍需按本机核对（尚未覆盖全部批次），请先用 -DryRun 演练。" -ForegroundColor Yellow
+    Write-Host "[红线] 仅适用于小米小爱触屏音箱 LX04；严禁用于 X08E 或其他非 LX04 型号！" -ForegroundColor Red
     Write-Host "[声明] 本仓库不内置任何固件镜像或 APK；固件首选 https://www.right.com.cn/forum/thread-8291836-1-4.html#1 （旧索引 https://xiaoai.qgmzmy.me/lx04/rom ）" -ForegroundColor Cyan
     Write-Host ""
 }

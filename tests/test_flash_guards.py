@@ -35,7 +35,7 @@ def test_repo_structure_no_binaries_and_no_root_license() -> None:
     assert (SCRIPTS_DIR / "08-disable-mijia-user.ps1").is_file()
     assert (DOCS_DIR / "03-flash-sp55-guide.md").is_file()
     assert (DOCS_DIR / "06-webview-upgrade-prep.md").is_file()
-    assert (DOCS_DIR / "07-field-notes-sp55-20261205.md").is_file()
+    assert not (DOCS_DIR / "07-field-notes-sp55-20261205.md").exists()
     assert (DOCS_DIR / "hardware-notes.md").is_file()
 
     # No bundled firmware images, archives, APKs, or jars
@@ -51,48 +51,56 @@ def test_docs_include_required_warnings_cross_links_and_rom_reference() -> None:
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     flash_guide = (DOCS_DIR / "03-flash-sp55-guide.md").read_text(encoding="utf-8")
     webview_doc = (DOCS_DIR / "06-webview-upgrade-prep.md").read_text(encoding="utf-8")
-    field_notes = (DOCS_DIR / "07-field-notes-sp55-20261205.md").read_text(encoding="utf-8")
     hw_notes = (DOCS_DIR / "hardware-notes.md").read_text(encoding="utf-8")
 
-    # README and refreshed docs must no longer blanket-claim zero field verification
-    assert "当前状态：尚未在 LX04 实机上验证" not in readme
-    assert "尚未在真实 LX04 硬件上运行验证" not in readme
-    assert "尚未在 LX04 实机验证！" not in flash_guide
-    assert "所有实机步骤、脚本与日志路径均尚未在真实 LX04 硬件上验证" not in hw_notes
+    # Public OSS docs must not leak personal lab diaries, serials, or private workstation names
+    forbidden_private_tokens = (
+        "21065/A9NJ92919",
+        "07-field-notes-sp55-20261205.md",
+        "家里 X1",
+        "home X1",
+        "张鹏",
+        "免二次询问",
+        "C:\\Users\\zhang",
+        "D:\\gits",
+    )
+    for text in (readme, flash_guide, webview_doc, hw_notes):
+        for token in forbidden_private_tokens:
+            assert token not in text, f"Forbidden private token {token!r} found in public docs"
 
-    for text in (readme, flash_guide, hw_notes, field_notes):
+    for script_file in SCRIPTS_DIR.glob("*.ps1"):
+        script_text = script_file.read_text(encoding="utf-8")
+        for token in forbidden_private_tokens:
+            assert token not in script_text, f"Forbidden private token {token!r} in {script_file.name}"
+
+    for text in (readme, flash_guide, hw_notes):
         assert "LX04" in text
         assert "X08E" in text
         assert "SP5.5" in text
-        assert "2026-12-05" in text
         assert "https://www.right.com.cn/forum/thread-8291836-1-4.html#1" in text
         assert "https://www.123pan.com/s/ZNN8Vv-MUwc3" in text
         assert "https://jinenge.us.kg" in text
         assert "https://xiaoai.qgmzmy.me/lx04/rom" in text
         assert "mi_AS04-rom-user-2.6.8.rar" in text
 
-    # Honest split: trial unit verified + remaining cautions preserved
-    for text in (readme, field_notes, webview_doc):
-        assert "21065/A9NJ92919" in text
-        assert "61.0.3163.98" in text
-        assert "138.0.7204.63" in text
+    # Public OSS how-to essentials preserved across README and WebView prep guide
+    for text in (readme, webview_doc):
+        assert "138.x" in text
         assert "net.oxog.phonebox.deskpanel" in text
         assert "phonebox://pair" in text
 
-    assert "Goldloli" in readme and "尚未" in readme
+    assert "已在 LX04 真机、社区官改 SP5.5 上验证" in readme
+    assert "Goldloli" in readme
     assert "com.xiaomi.micolauncher/.Launcher" in readme
-    assert "com.xiaomi.micolauncher/.Launcher" in field_notes
-    assert "米家停止运行" in field_notes
-    assert "pm disable-user" in field_notes
-    assert "07-field-notes-sp55-20261205.md" in readme
-    assert "07-field-notes-sp55-20261205.md" in flash_guide
-    assert "07-field-notes-sp55-20261205.md" in webview_doc
-    assert "07-field-notes-sp55-20261205.md" in hw_notes
+    assert "米家停止运行" in readme
+    assert "pm disable-user" in readme
+    assert "额度状态采集器" not in readme
+    assert "Mode 3 本地回环" not in readme
 
-    # README covers DryRun, kiosk APK, PC LAN IP, and cross-links to sibling repos
+    # README covers DryRun, kiosk APK, PC LAN IP (:8875 avoiding PhoneBox :8765), and cross-links
     assert "-DryRun" in readme
     assert "app-debug.apk" in readme
-    assert ":8765/orb" in readme
+    assert ":8875/orb" in readme
     assert "https://github.com/gundamff/lx04-onebot" in readme
     assert "https://github.com/gundamff/lx04-astrbot-plugin" in readme
 
@@ -113,7 +121,7 @@ def test_flash04_points_at_kiosk_artifact_and_stays_unverified() -> None:
     assert "NOT VERIFIED" in text or "尚未" in text
     assert "DryRun" in text
     assert "X08E" in text
-    assert ":8765/orb" in text
+    assert ":8875/orb" in text
     assert "https://github.com/gundamff/lx04-onebot" in text
 
 
@@ -209,7 +217,7 @@ def test_powershell_flash_scripts_dry_run_cleanly() -> None:
         assert proc.returncode == 0, f"{script_name} failed: {proc.stderr}"
         assert "LX04" in proc.stdout
         assert "X08E" in proc.stdout
-        assert "2026-12-05" in proc.stdout
+        assert "SP5.5" in proc.stdout
         assert "尚未" in proc.stdout
 
 
