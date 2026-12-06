@@ -7,7 +7,7 @@
 .NOTES
     STATUS: NOT VERIFIED ON REAL HARDWARE.
     - Requires Step 1 bottom-label confirmation ("LX04") and ADB LX04 identity verification.
-    - Explicitly refuses X08E and any non-LX04 device.
+    - Only allows LX04; exits on any other model.
     - Backup outputs go to local dumps/ (gitignored). NEVER commit dumps or secrets to git.
 #>
 

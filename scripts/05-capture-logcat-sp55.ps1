@@ -9,7 +9,7 @@
     - CRITICAL: Goldloli/xiaoai-deepseek-lx04 was ONLY verified on stock 2.42.118!
       SP5.5 (2.99.99 dev) log tags, arbitration fields, and ASR paths MUST be verified on real hardware.
       Do NOT invent Goldloli / SP5.5 logcat regexes before inspecting real captures.
-    - Explicitly refuses X08E and any non-LX04 device.
+    - Only allows LX04; exits on any other model.
     - Output goes to captures/ (gitignored). Sanitize SN/tokens/cookies before sharing.
 #>
 

@@ -9,8 +9,8 @@
     - Official PhoneBox only (ersinkoc/phonebox, package net.oxog.phonebox.deskpanel).
     - Do NOT decompile, fork, or vendor PhoneBox, and NEVER commit APKs into lx04-flash.
     - Prefer official USB pairing; use phonebox://pair via ADB when needed and confirm code on speaker.
-    - Keep HOME launcher as com.xiaomi.micolauncher/.Launcher; do NOT install Nabu.
-    - Requires Step 1 bottom-label confirmation ("LX04") and refuses X08E / non-LX04.
+    - Keep HOME launcher as com.xiaomi.micolauncher/.Launcher.
+    - Requires Step 1 bottom-label confirmation ("LX04") and exits on any other model.
 #>
 
 param(
@@ -70,7 +70,7 @@ if ($DryRun) {
     Write-Host ("     - adb shell pm path {0}" -f $PhoneBoxPackage)
     Write-Host ("     - adb shell am start -a android.intent.action.VIEW -d `"{0}`"" -f $sampleUri)
     Write-Host ""
-    Write-Host "[安全边界] 仅使用官方 PhoneBox 发布包，不反编译/不 fork/不内置 APK；保持 HOME 为 com.xiaomi.micolauncher/.Launcher，不装 Nabu。" -ForegroundColor Yellow
+    Write-Host "[安全边界] 仅使用官方 PhoneBox 发布包，不反编译/不 fork/不内置 APK；保持 HOME 为 com.xiaomi.micolauncher/.Launcher。" -ForegroundColor Yellow
     exit 0
 }
 

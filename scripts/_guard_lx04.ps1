@@ -7,7 +7,7 @@
     STATUS: PARTIALLY FIELD-VERIFIED on LX04 (community SP5.5 / WebView prep / PhoneBox).
     Other hardware batches, custom logcat regexes, and full Kiosk runtime still require device-side checks.
     - Step 1 MUST verify the physical bottom label reads "LX04".
-    - Explicitly REFUSES Xiaomi X08E and any non-LX04 device (exits non-zero).
+    - Only allows LX04; exits non-zero on any other model.
     - Does NOT bundle any firmware images or APKs.
       Preferred firmware source: https://www.right.com.cn/forum/thread-8291836-1-4.html#1
       (123pan: https://www.123pan.com/s/ZNN8Vv-MUwc3 , backup: https://jinenge.us.kg ,
@@ -29,7 +29,7 @@ function Show-Lx04UnverifiedBanner {
     Write-Host "  lx04-flash  -  $StepTitle" -ForegroundColor Yellow
     Write-Host "==================================================================" -ForegroundColor Yellow
     Write-Host "[状态] 已在 LX04 真机、社区官改 SP5.5 上验证部分流程（SP5.5 / WebView 准备 / PhoneBox）；不同批次与部分脚本仍需按本机核对（尚未覆盖全部批次），请先用 -DryRun 演练。" -ForegroundColor Yellow
-    Write-Host "[红线] 仅适用于小米小爱触屏音箱 LX04；严禁用于 X08E 或其他非 LX04 型号！" -ForegroundColor Red
+    Write-Host "[红线] 仅适用于小米小爱触屏音箱 LX04；未确认型号请不要继续。" -ForegroundColor Red
     Write-Host "[声明] 本仓库不内置任何固件镜像或 APK；固件首选 https://www.right.com.cn/forum/thread-8291836-1-4.html#1 （旧索引 https://xiaoai.qgmzmy.me/lx04/rom ）" -ForegroundColor Cyan
     Write-Host ""
 }
@@ -41,7 +41,7 @@ function Confirm-Lx04BottomLabel {
 
     Write-Host "【第 1 步 · 人工核对机身底标】" -ForegroundColor Cyan
     Write-Host "请翻看面前音箱的底部铭牌，确认型号严格写明为：LX04"
-    Write-Host "如果底标写着 X08E 或任何其他型号，请立即停止并拔掉数据线！" -ForegroundColor Red
+    Write-Host "如果底标不是 LX04，请立即停止并拔掉数据线！" -ForegroundColor Red
 
     if ($DryRun) {
         Write-Host "[DryRun] 演练模式：跳过交互输入，实际运行必须手输 LX04 确认底标。" -ForegroundColor DarkYellow
@@ -55,7 +55,7 @@ function Confirm-Lx04BottomLabel {
     $trimmed = $answer.Trim()
 
     if ($trimmed -match "(?i)x08") {
-        Write-Error "[安全中止] 检测到输入包含 X08/X08E！绝对禁止将 LX04 流程用于 X08E，脚本已退出。"
+        Write-Error "[安全中止] 检测到输入不是 LX04，脚本已退出。"
         exit 10
     }
 
@@ -70,7 +70,7 @@ function Confirm-Lx04BottomLabel {
 function Test-Lx04DeviceIdentity {
     <#
     .SYNOPSIS
-        Pure validator for ADB getprop key/value map. Rejects X08E and any non-LX04 device.
+        Pure validator for ADB getprop key/value map. Rejects any non-LX04 device.
     #>
     param(
         [Parameter(Mandatory = $true)]
@@ -108,7 +108,7 @@ function Test-Lx04DeviceIdentity {
         if ($val -match $denyRegex) {
             return [PSCustomObject]@{
                 Allowed = $false
-                Reason  = "检测到禁止机型标识（疑似 X08E 或其他非 LX04 设备）：${key}=${val}"
+                Reason  = "检测到非 LX04 机型标识：${key}=${val}"
                 Summary = ($summaryPairs -join "; ")
             }
         }
@@ -128,7 +128,7 @@ function Test-Lx04DeviceIdentity {
 
     return [PSCustomObject]@{
         Allowed = $true
-        Reason  = "ADB 属性匹配 LX04 且未命中 X08E 等非 LX04 禁止项。"
+        Reason  = "ADB 属性匹配 LX04，且未命中非 LX04 禁止项。"
         Summary = ($summaryPairs -join "; ")
     }
 }
@@ -197,7 +197,7 @@ function Assert-AdbLx04Device {
 
     if ([string]::IsNullOrWhiteSpace($Serial)) {
         if ($serials.Count -gt 1) {
-            Write-Error "[安全中止] 检测到多台 ADB 设备（$($serials -join ', ')）！为防止误操作其他设备（如 X08E），请拔掉无关设备或显式传入 -Serial <LX04序列号>。"
+            Write-Error "[安全中止] 检测到多台 ADB 设备（$($serials -join ', ')）！为防止误操作其他设备，请拔掉无关设备或显式传入 -Serial <LX04序列号>。"
             exit 23
         }
         $Serial = $serials[0]
@@ -236,7 +236,7 @@ function Assert-AdbLx04Device {
     if (-not $check.Allowed) {
         Write-Host "[安全中止] 设备型号校验未通过！" -ForegroundColor Red
         Write-Host "原因：$($check.Reason)" -ForegroundColor Red
-        Write-Host "已拒绝继续执行，绝不触碰 X08E 或未确认型号的设备。" -ForegroundColor Red
+        Write-Host "已拒绝继续执行：未确认是 LX04 的设备不会继续。" -ForegroundColor Red
         exit 30
     }
 

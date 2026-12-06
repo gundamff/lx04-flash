@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Step 1: Verify bottom label is LX04, verify ADB identity (reject X08E / non-LX04),
+    Step 1: Verify bottom label is LX04, verify ADB identity (reject non-LX04),
     and inspect current firmware / Android version BEFORE any backup or flashing.
 
 .NOTES
@@ -25,9 +25,9 @@ Confirm-Lx04BottomLabel -DryRun:$DryRun
 if ($DryRun) {
     Write-Host ""
     Write-Host "[DryRun] 实机运行时将执行以下检查（本次未连接任何设备）：" -ForegroundColor Cyan
-    Write-Host "  1. adb devices（仅允许单台设备或显式指定 -Serial，避免误碰 X08E）"
+    Write-Host "  1. adb devices（仅允许单台设备或显式指定 -Serial，避免同时连接多台设备）"
     Write-Host "  2. adb shell getprop 读取 ro.product.model / ro.product.device / ro.build.fingerprint 等属性"
-    Write-Host "  3. 校验命中 LX04 且未命中 X08E 等非 LX04 型号；否则立即非零退出"
+    Write-Host "  3. 校验确认为 LX04；否则立即非零退出"
     Write-Host "  4. 打印当前固件版本（ro.build.display.id / ro.build.version.incremental / Android 版本）供刷前留档"
     Write-Host ""
     Write-Host "[下一步提示] 确认型号为 LX04 后，请先运行 .\scripts\02-backup-device.ps1 备份，再阅读 .\docs\03-flash-sp55-guide.md。" -ForegroundColor Yellow

@@ -10,10 +10,10 @@
 > **绝对硬件安全红线（任何时候不得违反）**：
 > 1. **先跑 `-DryRun` 演练**：不接任何设备，先在电脑上预览流程与命令。
 > 2. **第一步必须亲眼核对机身底标，确认型号严格为 `LX04`**。
-> 3. **绝对禁止将本仓库任何脚本、步骤或 LX04 固件用于 `X08E`（或任何非 `LX04` 机型）**！脚本一旦在人工确认或 ADB `getprop` 中检测到 `X08E` 或未确认 `LX04`，会立即非零退出。
+> 3. 本仓库仅适用于机身底标为 **`LX04`** 的小米小爱触屏音箱。使用前请核对型号；脚本在未确认是 LX04 时会立即退出。
 > 4. **先查版本并做好本地备份，再刷社区官改 SP5.5**；不要跳过备份步骤。
 > 5. **本仓库严禁内置任何固件镜像、分区备份或 APK**（音箱主体 APK 由 `lx04-onebot` 构建，本仓库仅通过 `04-install-app-and-grant.ps1 -ApkPath` 安装）。固件请自行前往下面「固件出处」核对下载，不要把镜像提交进仓库。
-> 6. **保持原厂 HOME（`com.xiaomi.micolauncher/.Launcher`），不装闭源 Nabu，不反编译/fork/内置 PhoneBox**；刷 SP5.5 不等于安装闭源 Nabu。
+> 6. **保持原厂 HOME（`com.xiaomi.micolauncher/.Launcher`），不反编译/fork/内置 PhoneBox**。
 
 ---
 
@@ -33,10 +33,10 @@
 
 ### 第 0 步：先在电脑上跑 `-DryRun` 演练与单测（不接任何设备）
 
-在连接真实 LX04 之前，**切勿拿 `X08E` 或其他非 `LX04` 设备做试验**。先在 Windows PowerShell 中用 `-DryRun` 演练全部脚本，并运行安全红线单测：
+在连接真实 LX04 之前，先在 Windows PowerShell 中用 `-DryRun` 演练全部脚本，并运行安全红线单测：
 
 ```powershell
-# 1. 运行安全红线自动化单测（验证拒绝 X08E / 未知机型、仅允许 LX04、DryRun 正常）
+# 1. 运行安全红线自动化单测（验证仅允许 LX04、未确认型号会退出、DryRun 正常）
 python -m pytest
 
 # 2. 逐个演练脚本流程（不会调用 ADB，也不会修改任何设备）
@@ -59,7 +59,7 @@ sh ./scripts/check-lx04-adb.sh --dry-run
 
 ### 第 1 步：确认底标为 `LX04` 并读取当前固件版本（每台设备必查）
 
-- 翻看机身底部铭牌，亲眼确认型号为 **`LX04`**（绝不是 `X08E`）。
+- 翻看机身底部铭牌，亲眼确认型号为 **`LX04`**。
 - 拔除电脑上其他无关 Android / 小爱设备，仅连接待操作的 LX04（多设备在线时务必显式传入 `-Serial <device-serial>`）。
 - 运行 [`scripts/01-check-device.ps1`](scripts/01-check-device.ps1)（或 [`scripts/check-lx04-adb.sh`](scripts/check-lx04-adb.sh)），手输精确字符 `LX04` 并通过 ADB `getprop` 校验后，记录原始固件版本号与屏幕信息：
 
@@ -91,7 +91,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\02-backup-device.ps1
 
 | 类别 | 包含版本与特征 | 建议与风险红线 |
 | :--- | :--- | :--- |
-| **官改** | **SP2**（2.31.16 等早期包）、**SP4**（2.99.99）、**SP5**（2.34.5）、**SP5.5（推荐首选）**（多显示「2.99.99 开发版」，从「英语绘本」进安卓桌面）、**SP6**（`Image sp6.zip`，入口改为「更多桌面」） | **首选社区官改 SP5.5**（刷 SP5.5 不等于安装闭源 Nabu）。<br>**不要把 SP6 当首选**（社区验证少，有锁屏相册、米家及个别重启反馈）。<br>**特别避坑**：官改目录里的 **`mi_AS04-rom-user-2.6.8.rar` 其实是官方包**，千万不要当成官改刷！ |
+| **官改** | **SP2**（2.31.16 等早期包）、**SP4**（2.99.99）、**SP5**（2.34.5）、**SP5.5（推荐首选）**（多显示「2.99.99 开发版」，从「英语绘本」进安卓桌面）、**SP6**（`Image sp6.zip`，入口改为「更多桌面」） | **首选社区官改 SP5.5**。<br>**不要把 SP6 当首选**（社区验证少，有锁屏相册、米家及个别重启反馈）。<br>**特别避坑**：官改目录里的 **`mi_AS04-rom-user-2.6.8.rar` 其实是官方包**，千万不要当成官改刷！ |
 | **正式版** | 主要是 `Lx04-2.30.4`；教程「恢复官方」常用 `2.6.8` | 仅作救命包，不作日常系统。**高风险**：2020 年后部分 LX04 换过屏，刷 `2.6.8` 会花屏；2021 年后有变砖报告；从 SP5.5 或高于 2.99 刷回官方也可能先花屏，需配网后走官方在线更新恢复。 |
 | **工程 ROM** | 更接近工程机 / AOSP | **不要用**：站点明确标注部分机型花屏且暂无解，且通常保不住原厂「小爱同学」唤醒。 |
 
@@ -157,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\06-webview-upgrade-prep.ps1
 
 ### 2. 官方 PhoneBox 安装与配对（可选）
 
-- 仅使用官方发布版 [`ersinkoc/phonebox`](https://github.com/ersinkoc/phonebox)（常见包名 `net.oxog.phonebox.deskpanel`，部分构建可能为 `com.ersinkoc.phonebox`）。**严禁反编译、fork 或内置 PhoneBox APK**，并保持系统 HOME 为 `com.xiaomi.micolauncher/.Launcher`、不装 Nabu。
+- 仅使用官方发布版 [`ersinkoc/phonebox`](https://github.com/ersinkoc/phonebox)（常见包名 `net.oxog.phonebox.deskpanel`，部分构建可能为 `com.ersinkoc.phonebox`）。**严禁反编译、fork 或内置 PhoneBox APK**，并保持系统 HOME 为 `com.xiaomi.micolauncher/.Launcher`。
 - **推荐配对方式**：优先使用**官方 USB 配对**。
 - **无摄像头扫码替代方案**：LX04 无前置扫码摄像头，若需使用 `phonebox://pair` deep link，可用辅助脚本通过 ADB 触发并在音箱 4 寸横屏上确认校验码：
 
@@ -193,7 +193,7 @@ lx04-flash/
 ├── .gitignore
 ├── README.md
 ├── scripts/
-│   ├── _guard_lx04.ps1              # 公共 LX04 底标与 ADB getprop 红线校验（拒绝 X08E / 非 LX04）
+│   ├── _guard_lx04.ps1              # 公共 LX04 底标与 ADB getprop 校验（仅允许 LX04）
 │   ├── check-lx04-adb.sh            # POSIX Shell 版型号安全检查伴随脚本
 │   ├── 01-check-device.ps1          # 第 1 步：确认底标 LX04 + 查看当前固件版本（支持 -DryRun）
 │   ├── 02-backup-device.ps1         # 第 2 步：刷前只读系统快照备份至 dumps/（支持 -DryRun）

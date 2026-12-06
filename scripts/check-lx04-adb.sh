@@ -5,7 +5,7 @@
 #
 # STATUS: NOT VERIFIED ON REAL HARDWARE.
 # - Step 1 MUST verify the physical bottom label reads "LX04".
-# - Explicitly REFUSES Xiaomi X08E and any non-LX04 device (exits non-zero).
+# - Only allows LX04; exits non-zero on any other model.
 # - Does NOT bundle firmware images. Reference: https://xiaoai.qgmzmy.me/lx04/rom
 # ==============================================================================
 
@@ -27,12 +27,12 @@ echo "=================================================================="
 echo "  lx04-flash / scripts/check-lx04-adb.sh"
 echo "=================================================================="
 echo "[警告] 尚未在 LX04 实机验证！请先使用 --dry-run 演练。"
-echo "[红线] 仅适用于小米小爱触屏音箱 LX04；严禁用于 X08E 或其他型号！"
+echo "[红线] 仅适用于小米小爱触屏音箱 LX04；未确认型号请不要继续。"
 echo "[声明] 本仓库不内置任何固件镜像，仅引用 https://xiaoai.qgmzmy.me/lx04/rom"
 echo ""
 
 if [ "$DRY_RUN" -eq 1 ]; then
-  echo "[DryRun] 演练模式：将依次核对底标 LX04 -> 检查唯一 ADB 设备 -> 校验 getprop 命中 LX04 且拒绝 X08E。"
+  echo "[DryRun] 演练模式：将依次核对底标 LX04 -> 检查唯一 ADB 设备 -> 校验 getprop 确认为 LX04。"
   exit 0
 fi
 
@@ -40,7 +40,7 @@ printf "【第 1 步】请确认机身底标严格写明为 LX04，输入精确�
 read -r CONFIRM
 case "$CONFIRM" in
   *[Xx]08*)
-    echo "[安全中止] 检测到 X08/X08E，绝对禁止继续！" >&2
+    echo "[安全中止] 检测到输入不是 LX04，已停止。" >&2
     exit 10
     ;;
   LX04)
@@ -83,7 +83,7 @@ PROPS="$(
 echo "$PROPS"
 
 if printf '%s\n' "$PROPS" | grep -iEq '(x08e|x08a|x08c|x08|x10a|l09|l05|s12|oh2)'; then
-  echo "[安全中止] 检测到非 LX04 设备（疑似 X08E 或其他型号），绝对禁止继续！" >&2
+  echo "[安全中止] 检测到非 LX04 设备，已停止。" >&2
   exit 30
 fi
 

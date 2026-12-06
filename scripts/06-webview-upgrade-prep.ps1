@@ -7,7 +7,7 @@
 
 .NOTES
   STATUS: Probe & backup helper verified on LX04 (community SP5.5); does NOT auto-replace system partition.
-  - Confirms LX04 only (refuses X08E via _guard_lx04.ps1).
+  - Confirms LX04 only (via _guard_lx04.ps1).
   - Official PhoneBox needs Chromium 83+; community success reports used WebView 138.
   - Do NOT bake WebView upgrade into the app.
 #>

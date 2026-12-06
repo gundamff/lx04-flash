@@ -12,7 +12,7 @@
     - Suggested local artifact after running assembleDebug in lx04-onebot:
         ..\lx04-onebot\device\android-webview-kiosk\app\build\outputs\apk\debug\app-debug.apk
     - Requires Step 1 bottom-label confirmation ("LX04") and ADB LX04 identity verification.
-    - Explicitly refuses X08E and any non-LX04 device.
+    - Only allows LX04; exits on any other model.
     - After install, configure the host service on LAN port :8875 (avoiding PhoneBox :8765):
         http://<PC-LAN-IP>:8875/orb (or register PhoneBox page via /phonebox/settings)
 #>

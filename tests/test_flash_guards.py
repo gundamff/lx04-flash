@@ -75,7 +75,6 @@ def test_docs_include_required_warnings_cross_links_and_rom_reference() -> None:
 
     for text in (readme, flash_guide, hw_notes):
         assert "LX04" in text
-        assert "X08E" in text
         assert "SP5.5" in text
         assert "https://www.right.com.cn/forum/thread-8291836-1-4.html#1" in text
         assert "https://www.123pan.com/s/ZNN8Vv-MUwc3" in text
@@ -120,7 +119,6 @@ def test_flash04_points_at_kiosk_artifact_and_stays_unverified() -> None:
     assert "app-debug.apk" in text
     assert "NOT VERIFIED" in text or "尚未" in text
     assert "DryRun" in text
-    assert "X08E" in text
     assert ":8875/orb" in text
     assert "https://github.com/gundamff/lx04-onebot" in text
 
@@ -216,7 +214,6 @@ def test_powershell_flash_scripts_dry_run_cleanly() -> None:
         )
         assert proc.returncode == 0, f"{script_name} failed: {proc.stderr}"
         assert "LX04" in proc.stdout
-        assert "X08E" in proc.stdout
         assert "SP5.5" in proc.stdout
         assert "尚未" in proc.stdout
 

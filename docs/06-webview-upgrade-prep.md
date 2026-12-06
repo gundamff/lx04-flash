@@ -6,7 +6,7 @@
 
 ## 与本仓库其他步骤的关系
 
-1. 必须先通过 `01-check-device.ps1` / 底标核对确认机身是 **LX04**（**禁止**用于 `X08E` 或其他非 LX04 机型）。
+1. 必须先通过 `01-check-device.ps1` / 底标核对确认机身是 **LX04**。
 2. 建议已刷社区官改 **SP5.5**，并在与设备直连 USB / 同局域网的主机上确认 ADB 连接正常。
 3. **改系统分区前必须备份**原 WebView / 相关 APK（见下方备份点）。
 4. 升级完成后，再用户态安装官方 PhoneBox 客户端（[`ersinkoc/phonebox`](https://github.com/ersinkoc/phonebox) / 常见包名 `net.oxog.phonebox.deskpanel`，不反编译/不 fork/不内置）；优先官方 USB 配对，必要时用 ADB 打开 `phonebox://pair` deep link 并在音箱确认校验码（见 [`../scripts/07-phonebox-pair-hint.ps1`](../scripts/07-phonebox-pair-hint.ps1)）。
@@ -48,7 +48,7 @@
 2. 无 `-DryRun` 运行：仅执行**探测 + 备份**（默认行为），写入本机 `backups/` 目录。
 3. 人工确认备份文件与 `MANIFEST.txt` 中的 SHA256 完整后，再在确认底标为 `LX04` 的设备上按社区适配方案人工执行替换。
 4. 替换后通过 `dumpsys package com.android.webview` 确认版本 ≥ 83（理想 ≥ 105，实测验证路径为 138.x）。
-5. 用户态安装官方 PhoneBox release APK 验证能否正常启动；并确认系统 HOME 仍为 `com.xiaomi.micolauncher/.Launcher`、未装 Nabu。
+5. 用户态安装官方 PhoneBox release APK 验证能否正常启动；并确认系统 HOME 仍为 `com.xiaomi.micolauncher/.Launcher`。
 6. 配对 PC 端 PhoneBox Agent：优先官方 USB 配对，必要时用 ADB `phonebox://pair` deep link（见 [`../scripts/07-phonebox-pair-hint.ps1`](../scripts/07-phonebox-pair-hint.ps1)）。
 
 ## 风险

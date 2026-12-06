@@ -3,19 +3,19 @@
 > [!CAUTION]
 > **硬件安全红线（任何时候不可违反）**
 > 1. **第一步：先跑 `-DryRun` 演练，再翻看机身底部铭牌确认型号严格为 `LX04`**。
-> 2. **绝对禁止**用任何 LX04 固件、分区镜像或刷机流程去刷 **`X08E`**（或任何非 `LX04` 设备）。
-> 3. **本仓库不内置任何固件镜像或 APK**，脚本检测到非 `LX04` 或 `X08E` 必须立即退出。
+> 2. 本仓库仅适用于 **`LX04`**。使用前请核对机身底标。
+> 3. **本仓库不内置任何固件镜像或 APK**；脚本在未确认是 LX04 时必须立即退出。
 > 4. **实机验证范围**：已在 **LX04 真机、社区官改 SP5.5 上验证** SP5.5 刷机、System WebView 探测/备份与升级（`61.x` -> `83+` / `138.x`）、官方 PhoneBox（`net.oxog.phonebox.deskpanel`）安装配对以及米家用户态停用；**不同批次 LX04 的换屏兼容性、Kiosk 全链路保活与各设备上的 `logcat` 字段仍需按本清单实机核对**。
-> 5. **桌面边界**：保持 HOME 为 `com.xiaomi.micolauncher/.Launcher`，不更换桌面、不装 Nabu。
+> 5. **桌面**：保持 HOME 为 `com.xiaomi.micolauncher/.Launcher`，日常待机使用官方 PhoneBox。
 
 ---
 
 ## 1. 实机操作顺序
 
 1. **先做电脑演练**（加 `-DryRun`，不接任何设备）；
-2. **核对底标确为 `LX04` 并记录当前固件版本**（运行 [`../scripts/01-check-device.ps1`](../scripts/01-check-device.ps1)，绝不误触 `X08E`）；
+2. **核对底标确为 `LX04` 并记录当前固件版本**（运行 [`../scripts/01-check-device.ps1`](../scripts/01-check-device.ps1)）；
 3. **做好刷前完整备份**（运行 [`../scripts/02-backup-device.ps1`](../scripts/02-backup-device.ps1) 保存系统快照并按社区流程备份关键分区；备份文件只放本机忽略目录 `dumps/` / `backups/`，绝不提交到仓库）；
-4. **刷入社区官改 SP5.5**（按 [`03-flash-sp55-guide.md`](03-flash-sp55-guide.md) 核对 ROM 与步骤；不等于安装闭源 Nabu）；
+4. **刷入社区官改 SP5.5**（按 [`03-flash-sp55-guide.md`](03-flash-sp55-guide.md) 核对 ROM 与步骤）；
 5. **可选准备（推荐用于 PhoneBox 待机）**：
    - 使用 [`../scripts/06-webview-upgrade-prep.ps1`](../scripts/06-webview-upgrade-prep.ps1) 探测并备份系统 WebView，低于 Chromium 83 时按 [`06-webview-upgrade-prep.md`](06-webview-upgrade-prep.md) 升级；
    - 用户态安装官方 PhoneBox（`net.oxog.phonebox.deskpanel`），优先官方 USB 配对，无摄像头扫码时可用 [`../scripts/07-phonebox-pair-hint.ps1`](../scripts/07-phonebox-pair-hint.ps1) 触发 `phonebox://pair`；
@@ -44,7 +44,7 @@
 | **SP2** | 早期包（基于 `2.31.16` 等） | 过旧，不推荐 |
 | **SP4** | `2.99.99` | 早期迭代版本，不如 SP5.5 成熟 |
 | **SP5** | `2.34.5` | 历史版本 |
-| **SP5.5（当前主流首选）** | 刷完多显示为 **「2.99.99 开发版」**，从 **「英语绘本」** 进入安卓桌面 | **本项目推荐设备底座**；社区主流教程多按 SP5.5 编写。注意：**刷 SP5.5 不等于安装或复用闭源 Nabu APK**。 |
+| **SP5.5（当前主流首选）** | 刷完多显示为 **「2.99.99 开发版」**，从 **「英语绘本」** 进入安卓桌面 | **本项目推荐设备底座**；社区主流教程多按 SP5.5 编写。日常待机使用官方 PhoneBox。 |
 | **SP6** | 目录里有 `Image sp6.zip`，入口改成 **「更多桌面」** | **不要当首选**：社区验证少，存在锁屏相册、米家控制及个别重启反馈。 |
 | **`mi_AS04-rom-user-2.6.8.rar`** | 虽然放在官改文件夹内，但**其实是官方包** | **千万不要当官改刷**！另见下方 2.6.8 换屏花屏/变砖风险。 |
 

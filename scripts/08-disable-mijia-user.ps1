@@ -9,7 +9,7 @@
     - Boot popup "米家停止运行" may occur even BEFORE flashing SP5.5.
     - Uses user-level disable (`pm disable-user --user 0`), NEVER `pm uninstall`.
     - Explicitly refuses to disable HOME launcher (`com.xiaomi.micolauncher`) or core system packages.
-    - Requires Step 1 bottom-label confirmation ("LX04") and refuses X08E / non-LX04.
+    - Requires Step 1 bottom-label confirmation ("LX04") and exits on any other model.
 #>
 
 param(
@@ -73,7 +73,7 @@ if ($DryRun) {
     Write-Host "[DryRun] 背景与推荐做法（LX04 通用排障）：" -ForegroundColor Cyan
     Write-Host "  - 「米家停止运行」开机弹窗在刷 SP5.5 之前就已存在。"
     Write-Host "  - 仅采用用户态停用（pm disable-user），绝不卸载（绝不执行 pm uninstall），随时可恢复。"
-    Write-Host "  - 绝不修改 HOME 桌面（保持 com.xiaomi.micolauncher/.Launcher），不安装 Nabu。"
+    Write-Host "  - 不要修改 HOME 桌面（保持 com.xiaomi.micolauncher/.Launcher）。"
     Write-Host ""
     Write-Host "[DryRun] 实机运行时预计执行的命令：" -ForegroundColor Cyan
     Write-Host "  1. 先只读探测已装米家相关包名："
