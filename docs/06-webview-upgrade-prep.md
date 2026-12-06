@@ -1,23 +1,24 @@
 # 可选准备：LX04 系统 WebView 升级（PhoneBox / 现代面板）
 
-> **状态**：准备文档与 DryRun 脚本。**尚未在本台 LX04（序列号以实机为准）上执行分区替换。**
-> 本步骤属于 [`lx04-flash`](../README.md) 的**可选准备**，**不要写进 App**。
-> 官方 PhoneBox 要求 **Chromium 83+**（完整缩放建议 **105+**）。社区有人在原系统 WebView **61** 上升到 **138** 后 PhoneBox 才能启动；官方 APK 往往不能直接覆盖系统包。
+> **状态（2026-12-05 已更新）**：试验机 LX04（`21065/A9NJ92919`，家里 X1 操作）已由原系统 WebView **`61.0.3163.98`** 成功升级至可用的 **`138.0.7204.63`**，并已安装官方 PhoneBox（`net.oxog.phonebox.deskpanel`）；详见 [`07-field-notes-sp55-20261205.md`](07-field-notes-sp55-20261205.md)。
+> 对**其他 LX04 机器**而言，本步骤仍属于 [`lx04-flash`](../README.md) 的**可选准备**（仅在低于 Chromium 83 时考虑，替换前必须先备份系统分区/原包），**不要写进 App，也绝不把拉取的 APK 提交进仓库**。
+> 官方 PhoneBox 要求 **Chromium 83+**（完整缩放建议 **105+**）；官方 APK 往往不能直接覆盖系统包。
 
 ## 与本仓库其他步骤的关系
 
 1. 必须先通过 `01-check-device.ps1` / 底标核对确认机身是 **LX04**（**禁止**用于 X08E）。
 2. 建议已刷社区官改 **SP5.5**，并已能 ADB。
 3. **改系统分区前必须备份**原 WebView / 相关 APK（见下方备份点）。
-4. 升级完成后，再考虑安装官方 PhoneBox 客户端与 Agent；配对无摄像头时用 ADB / `phonebox://pair` deep link，在音箱上确认校验码。
+4. 升级完成后，再安装官方 PhoneBox 客户端（[`ersinkoc/phonebox`](https://github.com/ersinkoc/phonebox) / `net.oxog.phonebox.deskpanel`，不反编译/不 fork/不内置）；优先官方 USB 配对，必要时用 ADB 打开 `phonebox://pair` deep link 并在音箱确认校验码（见 [`../scripts/07-phonebox-pair-hint.ps1`](../scripts/07-phonebox-pair-hint.ps1)）。
 5. 升级完成前，`lx04-onebot` Kiosk + WebView 61 CSS 降级界面应继续可用。
 
-## 实机现状（本台已测）
+## 实机现状（2026-12-05 试验机实测结果）
 
-- 2026-12-05：LX04 `21065/A9NJ92919` 测得 System WebView **`61.0.3163.98`**（低于 83）。
-- 因此若要跑官方 PhoneBox 客户端，需要本可选升级；若只跑 `lx04-onebot` 降级 UI，可不升级。
+- **升级前**：LX04 `21065/A9NJ92919` 测得 `com.android.webview` 为 Chromium **`61.0.3163.98`**（低于 83）。
+- **升级后**：经家里 X1 先备份原包再替换后，已升级至可用的 **`138.0.7204.63`**，并已成功安装官方 PhoneBox（`net.oxog.phonebox.deskpanel`）。
+- **后续原则**：若其他 LX04 低于 Chromium 83 且需跑官方 PhoneBox，可将本步作为可选升级（先用 [`../scripts/06-webview-upgrade-prep.ps1`](../scripts/06-webview-upgrade-prep.ps1) 探测与备份，拉取的 APK 只留在本机忽略目录 `backups/`）；若只跑 `lx04-onebot` 降级 UI，可不升级。完整现场记录见 [`07-field-notes-sp55-20261205.md`](07-field-notes-sp55-20261205.md)。
 
-## 社区成功经验（口径，非本机已完成事实）
+## 社区经验与注意事项（适用于其他 LX04 实机核对）
 
 张鹏 2026-12-04 对齐、社区曾成功的大致路径：
 
@@ -25,7 +26,7 @@
 2. 需要把系统 WebView 升到更高版本（社区成功案例目标为 **138**；官方下限是 **83+**，不必教条地非 138 不可，但若手头可信包是 138，可按该目标准备）。
 3. 官方包往往不能直接装进系统：实践中涉及 **改包名保持 `com.android.webview`（或设备要求的系统名）**、**用 testkey 重签**、**补一个系统缺的类**。
 4. 公开材料里最接近的参考是「小爱老师」文档（[docs.midrai.cn](https://docs.midrai.cn/)），但设备不同，**不要直接照抄当保证成功的标准**；以本机 DryRun + 备份 + 实机核对为准。
-5. PhoneBox 配对：音箱无摄像头，不能扫码；可用 Agent Wi-Fi 配对，或 `adb shell am start -a android.intent.action.VIEW -d "phonebox://pair?..."`，在音箱上确认校验码（deep link 见于社区讨论，官方 SETUP 未必写明）。
+5. PhoneBox 配对：优先官方 USB 配对；因音箱无摄像头不能扫码，如需用 deep link 可通过 `adb shell am start -a android.intent.action.VIEW -d "phonebox://pair?..."` 触发，并在音箱上确认校验码。
 
 ## 备份点（执行替换前必做）
 
@@ -48,7 +49,7 @@
 3. 人工确认备份完整后，再单独启用显式开关（例如 `-ApplyCommunityReplace`，默认关闭）才允许尝试社区替换流程；首次在本机核对前应保持关闭。
 4. 替换后：`dumpsys` / 设置里确认版本 ≥83（理想 ≥105；社区包可能是 138）。
 5. 安装 PhoneBox 官方 release APK（用户态）验证能否启动；再测 Kiosk `lx04-onebot` 是否仍正常。
-6. 配对 PC Agent；无摄像头时用 ADB deep link。
+6. 配对 PC Agent：优先官方 USB 配对，必要时用 ADB `phonebox://pair` deep link（见 [`../scripts/07-phonebox-pair-hint.ps1`](../scripts/07-phonebox-pair-hint.ps1)）。
 
 ## 风险
 

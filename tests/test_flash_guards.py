@@ -30,7 +30,12 @@ def test_repo_structure_no_binaries_and_no_root_license() -> None:
     assert (SCRIPTS_DIR / "02-backup-device.ps1").is_file()
     assert (SCRIPTS_DIR / "04-install-app-and-grant.ps1").is_file()
     assert (SCRIPTS_DIR / "05-capture-logcat-sp55.ps1").is_file()
+    assert (SCRIPTS_DIR / "06-webview-upgrade-prep.ps1").is_file()
+    assert (SCRIPTS_DIR / "07-phonebox-pair-hint.ps1").is_file()
+    assert (SCRIPTS_DIR / "08-disable-mijia-user.ps1").is_file()
     assert (DOCS_DIR / "03-flash-sp55-guide.md").is_file()
+    assert (DOCS_DIR / "06-webview-upgrade-prep.md").is_file()
+    assert (DOCS_DIR / "07-field-notes-sp55-20261205.md").is_file()
     assert (DOCS_DIR / "hardware-notes.md").is_file()
 
     # No bundled firmware images, archives, APKs, or jars
@@ -45,15 +50,44 @@ def test_repo_structure_no_binaries_and_no_root_license() -> None:
 def test_docs_include_required_warnings_cross_links_and_rom_reference() -> None:
     readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
     flash_guide = (DOCS_DIR / "03-flash-sp55-guide.md").read_text(encoding="utf-8")
+    webview_doc = (DOCS_DIR / "06-webview-upgrade-prep.md").read_text(encoding="utf-8")
+    field_notes = (DOCS_DIR / "07-field-notes-sp55-20261205.md").read_text(encoding="utf-8")
     hw_notes = (DOCS_DIR / "hardware-notes.md").read_text(encoding="utf-8")
 
-    for text in (readme, flash_guide, hw_notes):
-        assert "尚未" in text and "实机验证" in text
+    # README and refreshed docs must no longer blanket-claim zero field verification
+    assert "当前状态：尚未在 LX04 实机上验证" not in readme
+    assert "尚未在真实 LX04 硬件上运行验证" not in readme
+    assert "尚未在 LX04 实机验证！" not in flash_guide
+    assert "所有实机步骤、脚本与日志路径均尚未在真实 LX04 硬件上验证" not in hw_notes
+
+    for text in (readme, flash_guide, hw_notes, field_notes):
         assert "LX04" in text
         assert "X08E" in text
-        assert "https://xiaoai.qgmzmy.me/lx04/rom" in text
         assert "SP5.5" in text
+        assert "2026-12-05" in text
+        assert "https://www.right.com.cn/forum/thread-8291836-1-4.html#1" in text
+        assert "https://www.123pan.com/s/ZNN8Vv-MUwc3" in text
+        assert "https://jinenge.us.kg" in text
+        assert "https://xiaoai.qgmzmy.me/lx04/rom" in text
         assert "mi_AS04-rom-user-2.6.8.rar" in text
+
+    # Honest split: trial unit verified + remaining cautions preserved
+    for text in (readme, field_notes, webview_doc):
+        assert "21065/A9NJ92919" in text
+        assert "61.0.3163.98" in text
+        assert "138.0.7204.63" in text
+        assert "net.oxog.phonebox.deskpanel" in text
+        assert "phonebox://pair" in text
+
+    assert "Goldloli" in readme and "尚未" in readme
+    assert "com.xiaomi.micolauncher/.Launcher" in readme
+    assert "com.xiaomi.micolauncher/.Launcher" in field_notes
+    assert "米家停止运行" in field_notes
+    assert "pm disable-user" in field_notes
+    assert "07-field-notes-sp55-20261205.md" in readme
+    assert "07-field-notes-sp55-20261205.md" in flash_guide
+    assert "07-field-notes-sp55-20261205.md" in webview_doc
+    assert "07-field-notes-sp55-20261205.md" in hw_notes
 
     # README covers DryRun, kiosk APK, PC LAN IP, and cross-links to sibling repos
     assert "-DryRun" in readme
@@ -61,6 +95,14 @@ def test_docs_include_required_warnings_cross_links_and_rom_reference() -> None:
     assert ":8765/orb" in readme
     assert "https://github.com/gundamff/lx04-onebot" in readme
     assert "https://github.com/gundamff/lx04-astrbot-plugin" in readme
+
+
+def test_guard_invoke_adb_uses_safe_stderr_capture() -> None:
+    guard_text = (SCRIPTS_DIR / "_guard_lx04.ps1").read_text(encoding="utf-8")
+    assert "$prevEap = $ErrorActionPreference" in guard_text
+    assert "$ErrorActionPreference = 'Continue'" in guard_text
+    assert '& $adbCmd.Source @fullArgs 2>&1 | ForEach-Object { "$_" }' in guard_text
+    assert "$ErrorActionPreference = $prevEap" in guard_text
 
 
 def test_flash04_points_at_kiosk_artifact_and_stays_unverified() -> None:
@@ -147,6 +189,8 @@ def test_powershell_flash_scripts_dry_run_cleanly() -> None:
         "02-backup-device.ps1",
         "04-install-app-and-grant.ps1",
         "05-capture-logcat-sp55.ps1",
+        "07-phonebox-pair-hint.ps1",
+        "08-disable-mijia-user.ps1",
     ):
         proc = subprocess.run(
             [
@@ -165,4 +209,89 @@ def test_powershell_flash_scripts_dry_run_cleanly() -> None:
         assert proc.returncode == 0, f"{script_name} failed: {proc.stderr}"
         assert "LX04" in proc.stdout
         assert "X08E" in proc.stdout
+        assert "2026-12-05" in proc.stdout
         assert "尚未" in proc.stdout
+
+
+@pytest.mark.skipif(
+    sys.platform != "win32" or shutil.which("powershell") is None,
+    reason="PowerShell 5.1 helper guard verification runs on Windows",
+)
+def test_helper_scripts_enforce_safety_boundaries() -> None:
+    # 07-phonebox-pair-hint.ps1 rejects non-phonebox://pair URIs
+    bad_uri = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(SCRIPTS_DIR / "07-phonebox-pair-hint.ps1"),
+            "-DryRun",
+            "-PairUri",
+            "https://example.com/not-phonebox",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert bad_uri.returncode != 0
+
+    good_uri = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(SCRIPTS_DIR / "07-phonebox-pair-hint.ps1"),
+            "-DryRun",
+            "-PairUri",
+            "phonebox://pair?code=123456",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert good_uri.returncode == 0, good_uri.stderr
+    assert "phonebox://pair?code=123456" in good_uri.stdout
+    assert "com.xiaomi.micolauncher/.Launcher" in good_uri.stdout
+
+    # 08-disable-mijia-user.ps1 refuses to disable HOME launcher
+    bad_pkg = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(SCRIPTS_DIR / "08-disable-mijia-user.ps1"),
+            "-DryRun",
+            "-PackageName",
+            "com.xiaomi.micolauncher",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert bad_pkg.returncode != 0
+
+    good_pkg = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(SCRIPTS_DIR / "08-disable-mijia-user.ps1"),
+            "-DryRun",
+            "-PackageName",
+            "com.xiaomi.smarthome",
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert good_pkg.returncode == 0, good_pkg.stderr
+    assert "pm disable-user --user 0 com.xiaomi.smarthome" in good_pkg.stdout
+    assert "pm enable com.xiaomi.smarthome" in good_pkg.stdout

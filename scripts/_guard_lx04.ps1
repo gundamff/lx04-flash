@@ -4,10 +4,14 @@
     Shared LX04 hardware safety checks for lx04-flash scripts.
 
 .NOTES
-    STATUS: NOT VERIFIED ON REAL HARDWARE (LX04 real-device verification still pending).
+    STATUS: PARTIALLY FIELD-VERIFIED on trial LX04 (2026-12-05, SP5.5 / WebView prep / PhoneBox).
+    Other units, Goldloli logcat regexes on SP5.5, and full Kiosk runtime remain unverified.
     - Step 1 MUST verify the physical bottom label reads "LX04".
     - Explicitly REFUSES Xiaomi X08E and any non-LX04 device (exits non-zero).
-    - Does NOT bundle any firmware images. Firmware source: https://xiaoai.qgmzmy.me/lx04/rom
+    - Does NOT bundle any firmware images or APKs.
+      Preferred firmware source: https://www.right.com.cn/forum/thread-8291836-1-4.html#1
+      (123pan: https://www.123pan.com/s/ZNN8Vv-MUwc3 , backup: https://jinenge.us.kg ,
+       older index: https://xiaoai.qgmzmy.me/lx04/rom)
     - Companion repos:
         https://github.com/gundamff/lx04-onebot
         https://github.com/gundamff/lx04-astrbot-plugin
@@ -24,9 +28,9 @@ function Show-Lx04UnverifiedBanner {
     Write-Host "==================================================================" -ForegroundColor Yellow
     Write-Host "  lx04-flash  -  $StepTitle" -ForegroundColor Yellow
     Write-Host "==================================================================" -ForegroundColor Yellow
-    Write-Host "[警告] 尚未在 LX04 实机验证！请先用 -DryRun 演练，切勿跳过核对步骤。" -ForegroundColor Red
+    Write-Host "[状态] 仅在试验机 LX04（2026-12-05 SP5.5 / WebView / PhoneBox）部分实机验证；Goldloli logcat 正则、其他单机及部分脚本仍尚未实机验证，请先用 -DryRun 演练。" -ForegroundColor Yellow
     Write-Host "[红线] 仅适用于小米小爱触屏音箱 LX04；严禁用于家里现有的 X08E 或其他型号！" -ForegroundColor Red
-    Write-Host "[声明] 本仓库不内置任何固件镜像，仅引用 https://xiaoai.qgmzmy.me/lx04/rom" -ForegroundColor Cyan
+    Write-Host "[声明] 本仓库不内置任何固件镜像或 APK；固件首选 https://www.right.com.cn/forum/thread-8291836-1-4.html#1 （旧索引 https://xiaoai.qgmzmy.me/lx04/rom ）" -ForegroundColor Cyan
     Write-Host ""
 }
 
@@ -149,8 +153,11 @@ function Invoke-AdbCommand {
     }
     $fullArgs += $Arguments
 
-    $output = & $adbCmd.Source @fullArgs 2>&1
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    $output = & $adbCmd.Source @fullArgs 2>&1 | ForEach-Object { "$_" }
     $code = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
     return [PSCustomObject]@{
         ExitCode = $code
         Output   = ($output -join "`n").Trim()
